@@ -9,3 +9,6 @@ piggyrun_project_20260720.zip
 
 # 测试过程中产生的 Windows 保留名文件
 nul
+
+# GitHub API 推送脚本（git 传输被网络阻断时的备用，不进仓库）
+api_push.py
