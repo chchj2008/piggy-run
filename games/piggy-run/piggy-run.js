@@ -88,18 +88,13 @@
   class Pig {
     constructor(scene, x, y, dir, pi) {
       this.scene = scene; this.x = x; this.y = y; this.dir = dir; this.exited = false; this.pi = pi;
+      // 身体朝向即奔跑方向：贴图本身就画了头/身/尾，运行时整体旋转指向
       this.body = scene.add.sprite(x, y, 'pig_' + pi).setDepth(10);
-      this.arrow = scene.add.sprite(x, y, 'arrow').setDepth(12);
       this.setDir(dir);
     }
-    setDir(d) { this.dir = d; this.arrow.setRotation(DIRANGLE[d]); this.positionArrow(); }
-    positionArrow() {
-      const d = DIRV[this.dir];
-      this.arrow.x = this.x + d.x * (PIG_R + 13);
-      this.arrow.y = this.y + d.y * (PIG_R + 13);
-    }
-    moveTo(x, y) { this.x = x; this.y = y; this.body.x = x; this.body.y = y; this.positionArrow(); }
-    destroy() { this.body.destroy(); this.arrow.destroy(); }
+    setDir(d) { this.dir = d; this.body.setRotation(DIRANGLE[d]); }
+    moveTo(x, y) { this.x = x; this.y = y; this.body.x = x; this.body.y = y; }
+    destroy() { this.body.destroy(); }
   }
 
   // ---------- 主场景 ----------
@@ -127,33 +122,37 @@
       this.showToast('第 1 关 · 点小猪让它朝箭头跑出去', 2200);
     }
 
-    // ---- 程序化贴图（参照"猪了个猪"截图：椭圆粉猪，极简特征） ----
+    // ---- 程序化贴图（俯视图小猪：头在右、尾在左，朝右画，运行时整体旋转指向奔跑方向） ----
     buildTextures() {
       PALETTE.forEach((pal, i) => {
         const g = this.make.graphics({ x: 0, y: 0, add: false });
-        // 地面淡淡阴影
-        g.fillStyle(0x000000, 0.1); g.fillEllipse(32, 58, 44, 8);
-        // 身体 —— 椭圆形（宽 > 高），像橄榄球横放，这是截图里猪的核心形状
-        g.fillStyle(pal.body, 1); g.fillEllipse(32, 34, 46, 30);
-        // 高光（左上区域）
-        g.fillStyle(pal.light, 0.6); g.fillEllipse(23, 27, 18, 12);
-        // 耳朵 —— 极小三角耳（截图中耳朵几乎看不见，只有两个小凸起）
-        g.fillStyle(pal.dark, 0.7);
-        g.fillTriangle(16, 18, 22, 10, 26, 18);
-        g.fillTriangle(38, 18, 42, 10, 48, 18);
-        // 鼻子 —— 小椭圆 + 两点鼻孔（截图中鼻子非常小）
-        g.fillStyle(pal.light, 0.9); g.fillEllipse(32, 42, 14, 9);
-        g.fillStyle(pal.dark, 0.35); g.fillCircle(28, 42, 2); g.fillCircle(36, 42, 2);
-        // 眼睛 —— 极小豆豆眼（截图中几乎看不清）
-        g.fillStyle(0x553338, 0.7); g.fillCircle(22, 31, 2); g.fillCircle(42, 31, 2);
+        // 地面淡淡阴影（随身体略长）
+        g.fillStyle(0x000000, 0.1); g.fillEllipse(32, 58, 52, 8);
+        // 身体：俯视的椭圆大身子（横向），猪的躯干
+        g.fillStyle(pal.body, 1); g.fillEllipse(30, 34, 44, 30);
+        // 高光
+        g.fillStyle(pal.light, 0.55); g.fillEllipse(24, 28, 18, 12);
+        // 四条小腿（俯视可见的肉色小蹄），分布在身体两侧
+        g.fillStyle(pal.dark, 0.5);
+        g.fillRoundedRect(14, 18, 7, 9, 3); g.fillRoundedRect(14, 41, 7, 9, 3);
+        g.fillRoundedRect(38, 18, 7, 9, 3); g.fillRoundedRect(38, 41, 7, 9, 3);
+        // 尾巴：身体左端（后方）的小卷曲三角
+        g.fillStyle(pal.dark, 0.6);
+        g.fillTriangle(8, 30, 8, 38, 1, 34);
+        g.fillStyle(pal.body, 1); g.fillCircle(7, 34, 2.2);
+        // 头：右端较大的圆头
+        g.fillStyle(pal.body, 1); g.fillCircle(50, 34, 15);
+        // 耳朵：头两侧的小三角（俯视时左右各一）
+        g.fillStyle(pal.dark, 0.55);
+        g.fillTriangle(46, 21, 54, 18, 52, 27);
+        g.fillTriangle(46, 47, 54, 50, 52, 41);
+        // 猪鼻（吻部）：头正前方的小椭圆 + 两鼻孔
+        g.fillStyle(pal.light, 0.95); g.fillEllipse(60, 34, 14, 11);
+        g.fillStyle(pal.dark, 0.4); g.fillCircle(60, 30, 1.8); g.fillCircle(60, 38, 1.8);
+        // 眼睛：头部靠上的两点
+        g.fillStyle(0x553338, 0.75); g.fillCircle(48, 27, 2); g.fillCircle(48, 41, 2);
         g.generateTexture('pig_' + i, 64, 64); g.destroy();
       });
-      // 方向箭头（小巧简洁，指向右，运行时旋转）
-      const a = this.make.graphics({ x: 0, y: 0, add: false });
-      a.fillStyle(0xffffff, 0.88); a.lineStyle(2, 0x4a5568, 0.7);
-      a.fillTriangle(26, 5, 34, 16, 26, 27); a.strokeTriangle(26, 5, 34, 16, 26, 27);
-      a.fillRect(8, 12, 20, 8); a.strokeRect(8, 12, 20, 8);
-      a.generateTexture('arrow', 42, 32); a.destroy();
       // 粒子点
       const d = this.make.graphics({ x: 0, y: 0, add: false });
       d.fillStyle(0xffffff, 1); d.fillCircle(6, 6, 6);
@@ -224,9 +223,10 @@
       if (this.taps <= 0) { this.openLose(); return; }
       const stop = this.computeStop(pig);
       if (!stop.exited && stop.x === pig.x && stop.y === pig.y) {
-        // 完全卡死，不消耗步数，给个提示音
+        // 完全卡死，不消耗步数，给个提示音 + 原地小幅摆头
         beep(160, 0.12, 'square', 0.08);
-        this.tweens.add({ targets: pig.body, angle: { from: -8, to: 8 }, yoyo: true, duration: 90, repeat: 1, onComplete: () => pig.body.setAngle(0) });
+        const base = DIRANGLE[pig.dir];
+        this.tweens.add({ targets: pig.body, rotation: { from: base - 0.14, to: base + 0.14 }, yoyo: true, duration: 90, repeat: 1, onComplete: () => pig.body.setRotation(base) });
         return;
       }
       if (!this.god) this.taps--;
@@ -239,7 +239,7 @@
         onUpdate: () => { pig.moveTo(proxy.x, proxy.y); },
         onComplete: () => {
           this.tweens.killTweensOf(pig.body);
-          pig.body.setScale(1); pig.body.setAngle(0);
+          pig.body.setScale(1); pig.body.setRotation(DIRANGLE[pig.dir]);
           if (stop.exited) this.onPigExit(pig);
           else { beep(300, 0.06, 'sine', 0.08); this.cameras.main.shake(70, 0.005); }
           this.animating = false;
@@ -309,7 +309,7 @@
         const sol = this.computeSolution();
         const next = sol.find(p => !p.exited);
         if (!next) return;
-        this.tweens.add({ targets: [next.body, next.arrow], scale: 1.25, yoyo: true, repeat: 3, duration: 160 });
+        this.tweens.add({ targets: [next.body], scale: 1.25, yoyo: true, repeat: 3, duration: 160 });
         this.showToast('💡 先点高亮的小猪', 1200);
       };
       if (this.hints > 0) { this.hints--; this.showToast('💡 提示 -1（剩 ' + this.hints + '）', 1000); give(); }
