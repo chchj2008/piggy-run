@@ -14,8 +14,16 @@
   <div id="game"></div>
   <!-- 注入调试标志，使 piggy-run.js 进入调试模式并构建调试面板 -->
   <script>window.__FORCE_DEBUG = 1;</script>
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <script src="vendor/phaser.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js';document.head.appendChild(s);"></script>
   <script src="../shared/debug-tools.js"></script>
   <script src="piggy-run.js"></script>
+  <script>
+    window.addEventListener('load', function () {
+      if (typeof Phaser === 'undefined') {
+        document.body.insertAdjacentHTML('beforeend',
+          '<div style="color:#fff;background:#b00;padding:16px;font-family:sans-serif;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center">⚠️ Phaser 加载失败：请确认 vendor/phaser.min.js 存在，或网络可访问 CDN。</div>');
+      }
+    });
+  </script>
 </body>
 </html>

@@ -12,3 +12,5 @@ nul
 
 # GitHub API 推送脚本（git 传输被网络阻断时的备用，不进仓库）
 api_push.py
+# 一次性下载脚本（不进仓库）
+games/piggy-run/download_phaser.py
