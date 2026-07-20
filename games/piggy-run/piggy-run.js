@@ -116,8 +116,8 @@
   class Pig {
     constructor(scene, x, y, dir, pi) {
       this.scene = scene; this.x = x; this.y = y; this.dir = dir; this.exited = false; this.pi = pi;
-      // 身体朝向即奔跑方向：贴图本身就画了头/身/尾，运行时整体旋转指向
-      this.body = scene.add.sprite(x, y, 'pig_' + pi).setDepth(10);
+      // 身体朝向即奔跑方向：AI 贴图本身画了头/身/尾，运行时整体旋转指向
+      this.body = scene.add.sprite(x, y, 'pig').setDepth(10).setDisplaySize(46, 46);
       this.setDir(dir);
     }
     setDir(d) { this.dir = d; this.body.setRotation(DIRANGLE[d]); }
@@ -136,6 +136,10 @@
       this.pigs = []; this.solLabels = [];
     }
 
+    preload() {
+      this.load.image('pig', 'assets/pig.png');
+    }
+
     create() {
       this.buildTextures();
       this.buildBackground();
@@ -150,37 +154,29 @@
       this.showToast('第 1 关 · 点小猪让它朝箭头跑出去', 2200);
     }
 
-    // ---- 程序化贴图（俯视图小猪：头在右、尾在左，朝右画，运行时整体旋转指向奔跑方向） ----
+    // ---- 贴图：优先加载外部 AI 生成猪 PNG，加载失败则回退程序化 ----
     buildTextures() {
-      PALETTE.forEach((pal, i) => {
+      if (!this.textures.exists('pig')) {
         const g = this.make.graphics({ x: 0, y: 0, add: false });
-        // 地面淡淡阴影（随身体略长）
+        const pal = PALETTE[0];
         g.fillStyle(0x000000, 0.1); g.fillEllipse(32, 58, 52, 8);
-        // 身体：俯视的椭圆大身子（横向），猪的躯干
         g.fillStyle(pal.body, 1); g.fillEllipse(30, 34, 44, 30);
-        // 高光
         g.fillStyle(pal.light, 0.55); g.fillEllipse(24, 28, 18, 12);
-        // 四条小腿（俯视可见的肉色小蹄），分布在身体两侧
         g.fillStyle(pal.dark, 0.5);
         g.fillRoundedRect(14, 18, 7, 9, 3); g.fillRoundedRect(14, 41, 7, 9, 3);
         g.fillRoundedRect(38, 18, 7, 9, 3); g.fillRoundedRect(38, 41, 7, 9, 3);
-        // 尾巴：身体左端（后方）的小卷曲三角
         g.fillStyle(pal.dark, 0.6);
         g.fillTriangle(8, 30, 8, 38, 1, 34);
         g.fillStyle(pal.body, 1); g.fillCircle(7, 34, 2.2);
-        // 头：右端较大的圆头
         g.fillStyle(pal.body, 1); g.fillCircle(50, 34, 15);
-        // 耳朵：头两侧的小三角（俯视时左右各一）
         g.fillStyle(pal.dark, 0.55);
         g.fillTriangle(46, 21, 54, 18, 52, 27);
         g.fillTriangle(46, 47, 54, 50, 52, 41);
-        // 猪鼻（吻部）：头正前方的小椭圆 + 两鼻孔
         g.fillStyle(pal.light, 0.95); g.fillEllipse(60, 34, 14, 11);
         g.fillStyle(pal.dark, 0.4); g.fillCircle(60, 30, 1.8); g.fillCircle(60, 38, 1.8);
-        // 眼睛：头部靠上的两点
         g.fillStyle(0x553338, 0.75); g.fillCircle(48, 27, 2); g.fillCircle(48, 41, 2);
-        g.generateTexture('pig_' + i, 64, 64); g.destroy();
-      });
+        g.generateTexture('pig', 64, 64); g.destroy();
+      }
       // 粒子点
       const d = this.make.graphics({ x: 0, y: 0, add: false });
       d.fillStyle(0xffffff, 1); d.fillCircle(6, 6, 6);
