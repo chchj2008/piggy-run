@@ -116,13 +116,15 @@
   class Pig {
     constructor(scene, x, y, dir, pi) {
       this.scene = scene; this.x = x; this.y = y; this.dir = dir; this.exited = false; this.pi = pi;
+      // 脚下独立阴影（始终贴地，不随朝向旋转，保证俯视3D感）
+      this.shadow = scene.add.ellipse(x, y + 6, 40, 22, 0x000000, 0.18).setDepth(5);
       // 身体朝向即奔跑方向：AI 贴图本身画了头/身/尾，运行时整体旋转指向
       this.body = scene.add.sprite(x, y, 'pig').setDepth(10).setDisplaySize(46, 46);
       this.setDir(dir);
     }
     setDir(d) { this.dir = d; this.body.setRotation(DIRANGLE[d]); }
-    moveTo(x, y) { this.x = x; this.y = y; this.body.x = x; this.body.y = y; }
-    destroy() { this.body.destroy(); }
+    moveTo(x, y) { this.x = x; this.y = y; this.body.x = x; this.body.y = y; this.shadow.x = x; this.shadow.y = y + 6; }
+    destroy() { this.body.destroy(); this.shadow.destroy(); }
   }
 
   // ---------- 主场景 ----------
