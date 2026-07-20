@@ -1,7 +1,8 @@
-# 本地记忆 / 内部文档 / 备份，不进公开测试仓库
+# 工具/环境目录（WorkBuddy 内部数据，不进仓库）
 .workbuddy/
+
+# 本地备份压缩包（不进仓库）
+*.zip
 project_backup_20260720.zip
 piggyrun_project_20260720.zip
 猪猪快跑项目_20260720.zip
-策划案_微信小游戏IAA休闲.md
-策划案_微信小游戏IAA休闲.html
