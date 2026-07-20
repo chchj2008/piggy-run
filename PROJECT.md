@@ -108,3 +108,14 @@ piggy-run/
 - 仓库：`github.com/chchj2008/piggy-run`；站点：`https://chchj2008.github.io/piggy-run/`
 - 换电脑：`git clone https://github.com/chchj2008/piggy-run.git` → 用 WorkBuddy（或任意编辑器）打开该文件夹即可，代码+策划+计划全在
 - 内部记忆（`.workbuddy/`）不进 Git（已在 `.gitignore` 排除），仅供本机上下文续接；项目本身的全部知识都在本 `PROJECT.md` 与 `docs/` 里，不依赖记忆也能接手
+
+### 推送更新到 GitHub（免令牌）
+本机已装 `gh` CLI 并完成设备码登录（`gh auth login --web`，账号 `chchj2008`），`gh auth setup-git` 已把凭据助手接好。**以后推送不再需要粘贴任何 PAT**：
+
+```bash
+git add -A
+git commit -m "feat: 描述改动"
+git push origin main        # 自动用 gh 的 OAuth 令牌鉴权
+```
+
+> 注意：远程默认分支是 `main`（本地若还是 `master` 先 `git branch -M main`）。公司机直连 GitHub 即可（系统代理 127.0.0.1:7897 实测连不通 github，勿用代理）。如换机器，重新 `gh auth login` 一次即可。
