@@ -5,22 +5,19 @@
   'use strict';
 
   const WIDTH = 480, HEIGHT = 800;
-  const PIG_R = 24;                 // 猪的视觉半径
+  const PIG_R = 20;                 // 猪的视觉半径（缩小以容纳更多）
   const STOP_DIST = PIG_R * 2;      // 中心间距小于等于此值视为相撞
-  const ROWS_Y = [150, 220, 290, 360, 430, 500, 570, 640, 710];
-  const COLS_X = [55, 129, 203, 277, 351, 425];
+  const ROWS_Y = [130, 185, 240, 295, 350, 405, 460, 515, 570, 625, 680, 735];
+  const COLS_X = [45, 105, 165, 225, 285, 345, 405];
   const DIRS = ['up', 'down', 'left', 'right'];
   const DIRV = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
   const DIRANGLE = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 
-  // 猪的配色（统一粉嫩系，区分个体但保持同一种可爱猪的感觉）
+  // 猪的配色（参照截图"猪了个猪"——统一嫩粉椭圆贴纸猪，极简特征）
   const PALETTE = [
-    { body: 0xffc2d6, light: 0xffe9f1, dark: 0xf29bb8, ear: 0xff9fc0, snout: 0xff7da6 },
-    { body: 0xffd0e0, light: 0xfff0f6, dark: 0xf7a8c4, ear: 0xffb3cf, snout: 0xff8fb6 },
-    { body: 0xffb8d2, light: 0xffe2ee, dark: 0xef8fb4, ear: 0xff9bc2, snout: 0xff7aa6 },
-    { body: 0xffc9dd, light: 0xffecf4, dark: 0xf2a3c0, ear: 0xffa9c8, snout: 0xff85ad },
-    { body: 0xffd9c2, light: 0xfff1e9, dark: 0xf2b59b, ear: 0xffc2a3, snout: 0xff9f7d },
-    { body: 0xffc2cc, light: 0xffeef1, dark: 0xf29bab, ear: 0xff9fb5, snout: 0xff7d95 },
+    { body: 0xffb5c5, light: 0xffdce6, dark: 0xe890a2 },
+    { body: 0xffc0cf, light: 0xffe4ee, dark: 0xec9aad },
+    { body: 0xffabb9, light: 0xffdae4, dark: 0xe58a9c },
   ];
 
   // ---------- 音效（WebAudio 程序化生成，无需音频文件） ----------
@@ -71,7 +68,7 @@
     return true;
   }
   function genLevel(level) {
-    const n = Math.min(4 + Math.floor(level * 1.3), 24);
+    const n = Math.min(4 + Math.floor(level * 1.5), 32);
     const slots = []; ROWS_Y.forEach(y => COLS_X.forEach(x => slots.push({ x, y })));
     for (let a = 0; a < 500; a++) {
       const chosen = shuffle(slots.slice()).slice(0, n);
@@ -98,8 +95,8 @@
     setDir(d) { this.dir = d; this.arrow.setRotation(DIRANGLE[d]); this.positionArrow(); }
     positionArrow() {
       const d = DIRV[this.dir];
-      this.arrow.x = this.x + d.x * (PIG_R + 16);
-      this.arrow.y = this.y + d.y * (PIG_R + 16);
+      this.arrow.x = this.x + d.x * (PIG_R + 13);
+      this.arrow.y = this.y + d.y * (PIG_R + 13);
     }
     moveTo(x, y) { this.x = x; this.y = y; this.body.x = x; this.body.y = y; this.positionArrow(); }
     destroy() { this.body.destroy(); this.arrow.destroy(); }
@@ -130,36 +127,33 @@
       this.showToast('第 1 关 · 点小猪让它朝箭头跑出去', 2200);
     }
 
-    // ---- 程序化贴图 ----
+    // ---- 程序化贴图（参照"猪了个猪"截图：椭圆粉猪，极简特征） ----
     buildTextures() {
       PALETTE.forEach((pal, i) => {
         const g = this.make.graphics({ x: 0, y: 0, add: false });
-        // 地面阴影
-        g.fillStyle(0x000000, 0.12); g.fillEllipse(32, 58, 42, 10);
-        // 身体（圆胖，占据大部分，像贴纸猪）
-        g.fillStyle(pal.body, 1); g.fillCircle(32, 34, 27);
-        // 高光
-        g.fillStyle(pal.light, 0.75); g.fillCircle(23, 25, 12);
-        // 耳朵（两侧小圆）
-        g.fillStyle(pal.ear, 1);
-        g.fillCircle(14, 15, 9); g.fillCircle(50, 15, 9);
-        g.fillStyle(pal.dark, 0.55); g.fillCircle(14, 15, 4.5); g.fillCircle(50, 15, 4.5);
-        // 腮红
-        g.fillStyle(0xff8fb0, 0.45); g.fillEllipse(18, 41, 11, 7); g.fillEllipse(46, 41, 11, 7);
-        // 鼻子（猪鼻，大椭圆）
-        g.fillStyle(pal.snout, 1); g.fillEllipse(32, 42, 24, 17);
-        g.fillStyle(0x000000, 0.28); g.fillEllipse(25, 42, 4.5, 6.5); g.fillEllipse(39, 42, 4.5, 6.5);
-        // 眼睛（豆豆眼）
-        g.fillStyle(0x3a2a2e, 1); g.fillCircle(23, 31, 3.4); g.fillCircle(41, 31, 3.4);
-        g.fillStyle(0xffffff, 0.95); g.fillCircle(24.2, 29.8, 1.2); g.fillCircle(42.2, 29.8, 1.2);
+        // 地面淡淡阴影
+        g.fillStyle(0x000000, 0.1); g.fillEllipse(32, 58, 44, 8);
+        // 身体 —— 椭圆形（宽 > 高），像橄榄球横放，这是截图里猪的核心形状
+        g.fillStyle(pal.body, 1); g.fillEllipse(32, 34, 46, 30);
+        // 高光（左上区域）
+        g.fillStyle(pal.light, 0.6); g.fillEllipse(23, 27, 18, 12);
+        // 耳朵 —— 极小三角耳（截图中耳朵几乎看不见，只有两个小凸起）
+        g.fillStyle(pal.dark, 0.7);
+        g.fillTriangle(16, 18, 22, 10, 26, 18);
+        g.fillTriangle(38, 18, 42, 10, 48, 18);
+        // 鼻子 —— 小椭圆 + 两点鼻孔（截图中鼻子非常小）
+        g.fillStyle(pal.light, 0.9); g.fillEllipse(32, 42, 14, 9);
+        g.fillStyle(pal.dark, 0.35); g.fillCircle(28, 42, 2); g.fillCircle(36, 42, 2);
+        // 眼睛 —— 极小豆豆眼（截图中几乎看不清）
+        g.fillStyle(0x553338, 0.7); g.fillCircle(22, 31, 2); g.fillCircle(42, 31, 2);
         g.generateTexture('pig_' + i, 64, 64); g.destroy();
       });
-      // 方向箭头（指向右，运行时旋转）
+      // 方向箭头（小巧简洁，指向右，运行时旋转）
       const a = this.make.graphics({ x: 0, y: 0, add: false });
-      a.fillStyle(0xffffff, 1); a.lineStyle(3, 0x2a3340, 1);
-      a.fillTriangle(30, 6, 38, 20, 30, 34); a.strokeTriangle(30, 6, 38, 20, 30, 34);
-      a.fillRect(8, 16, 22, 8); a.strokeRect(8, 16, 22, 8);
-      a.generateTexture('arrow', 44, 40); a.destroy();
+      a.fillStyle(0xffffff, 0.88); a.lineStyle(2, 0x4a5568, 0.7);
+      a.fillTriangle(26, 5, 34, 16, 26, 27); a.strokeTriangle(26, 5, 34, 16, 26, 27);
+      a.fillRect(8, 12, 20, 8); a.strokeRect(8, 12, 20, 8);
+      a.generateTexture('arrow', 42, 32); a.destroy();
       // 粒子点
       const d = this.make.graphics({ x: 0, y: 0, add: false });
       d.fillStyle(0xffffff, 1); d.fillCircle(6, 6, 6);
@@ -168,54 +162,37 @@
 
     buildBackground() {
       const g = this.add.graphics().setDepth(-10);
-      // 天空
-      g.fillGradientStyle(0xcdeeff, 0xcdeeff, 0xeaf6ff, 0xeaf6ff, 1); g.fillRect(0, 0, WIDTH, HEIGHT * 0.32);
-      // 草地
-      g.fillStyle(0x8ed16a, 1); g.fillRect(0, HEIGHT * 0.3, WIDTH, HEIGHT);
-      g.fillStyle(0x7cc257, 1); g.fillRect(0, HEIGHT * 0.3, WIDTH, 14);
-      // 草地斑点纹理
-      g.fillStyle(0x9bd97a, 0.55);
-      for (let i = 0; i < 46; i++) { const x = Math.random() * WIDTH, y = HEIGHT * 0.33 + Math.random() * (HEIGHT * 0.65); g.fillCircle(x, y, 2.5 + Math.random() * 4); }
-      // 太阳
-      g.fillStyle(0xfff2a8, 1); g.fillCircle(WIDTH - 46, 54, 26);
-      g.fillStyle(0xffe46b, 1); g.fillCircle(WIDTH - 46, 54, 18);
-      // 云
-      g.fillStyle(0xffffff, 0.9); g.fillEllipse(100, 70, 84, 32); g.fillEllipse(140, 62, 64, 26);
-      g.fillStyle(0xffffff, 0.75); g.fillEllipse(320, 120, 64, 26);
-      // 木栅栏（草地顶边）
-      g.fillStyle(0xc98f54, 1);
-      for (let x = 6; x < WIDTH; x += 44) g.fillRect(x, HEIGHT * 0.3 - 26, 9, 30);
-      g.fillStyle(0xb87f48, 1);
-      g.fillRect(0, HEIGHT * 0.3 - 22, WIDTH, 5); g.fillRect(0, HEIGHT * 0.3 - 10, WIDTH, 5);
-      // 小花点缀
-      const flower = (x, y, c) => { g.fillStyle(0xffffff, 1); g.fillCircle(x, y, 3); g.fillCircle(x + 4, y, 3); g.fillCircle(x - 4, y, 3); g.fillCircle(x, y + 4, 3); g.fillCircle(x, y - 4, 3); g.fillStyle(c, 1); g.fillCircle(x, y, 3); };
-      flower(40, HEIGHT * 0.5, 0xffd34d); flower(430, HEIGHT * 0.62, 0xff8fb0); flower(235, HEIGHT * 0.8, 0xffd34d);
+      // 纯亮绿底（参照"猪了个猪"截图的鲜绿草地）
+      g.fillStyle(0x7cd94a, 1); g.fillRect(0, 0, WIDTH, HEIGHT);
+      // 微妙深浅变化（顶部稍亮，底部稍暗，模拟草地光照）
+      g.fillStyle(0x8ee05b, 0.4); g.fillRect(0, 0, WIDTH, HEIGHT * 0.35);
+      g.fillStyle(0x6bc43a, 0.25); g.fillRect(0, HEIGHT * 0.65, WIDTH, HEIGHT * 0.35);
     }
 
     buildUI() {
-      // 顶部栏
+      // 顶部栏（精简，给猪留更多空间）
       const bar = this.add.graphics().setDepth(15);
-      bar.fillStyle(0x2a3340, 0.82); bar.fillRect(0, 0, WIDTH, 56);
-      bar.fillStyle(0x1f6feb, 0.9); bar.fillRect(0, 56, WIDTH, 3);
+      bar.fillStyle(0x2a3340, 0.75); bar.fillRect(0, 0, WIDTH, 46);
+      bar.fillStyle(0x7cd94a, 0.9); bar.fillRect(0, 46, WIDTH, 3);
 
       const mk = (x, y, t, size, color) => this.add.text(x, y, t, { fontFamily: 'Arial', fontSize: size, color: color, fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(20);
-      // 左：关卡
-      this.levelText = mk(16, 28, '第 1 关', '24px', '#ffffff');
+      // 左：关卡（大号醒目，像截图中的"第24关"）
+      this.levelText = mk(14, 23, '第 1 关', '20px', '#ffffff');
       // 中：金币 + 分数
-      this.coinText = this.add.text(WIDTH / 2 - 32, 28, '🪙', { fontSize: '22px' }).setOrigin(0.5).setDepth(20);
-      this.scoreText = this.add.text(WIDTH / 2 + 2, 28, '0', { fontFamily: 'Arial', fontSize: '22px', color: '#ffe46b', fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(20);
+      this.coinText = this.add.text(WIDTH / 2 - 26, 23, '🪙', { fontSize: '18px' }).setOrigin(0.5).setDepth(20);
+      this.scoreText = this.add.text(WIDTH / 2 + 2, 23, '0', { fontFamily: 'Arial', fontSize: '19px', color: '#ffe46b', fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(20);
       // 右：最高
-      this.bestText = this.add.text(WIDTH - 14, 28, '最高 0', '17px', '#cfe3ff').setOrigin(1, 0.5).setDepth(20);
-      this.coinX = WIDTH / 2 - 32; this.coinY = 28;
+      this.bestText = this.add.text(WIDTH - 12, 23, '最高 0', '15px', '#cfe3ff').setOrigin(1, 0.5).setDepth(20);
+      this.coinX = WIDTH / 2 - 26; this.coinY = 23;
 
-      // 底部按钮区
+      // 底部按钮区（紧凑）
       const btn = (x, label, cb) => {
-        const t = this.add.text(x, HEIGHT - 34, label, { fontFamily: 'Arial', fontSize: '18px', color: '#ffffff', backgroundColor: '#1f6feb', padding: { x: 12, y: 8 } }).setOrigin(0.5).setDepth(20).setInteractive({ useHandCursor: true });
+        const t = this.add.text(x, HEIGHT - 30, label, { fontFamily: 'Arial', fontSize: '16px', color: '#ffffff', backgroundColor: '#5a9c35', padding: { x: 10, y: 6 } }).setOrigin(0.5).setDepth(20).setInteractive({ useHandCursor: true });
         t.on('pointerdown', cb); return t;
       };
-      btn(70, '💡 提示', () => this.useHint());
+      btn(65, '💡 提示', () => this.useHint());
       btn(WIDTH / 2, '🔊 ' + (muted ? '关' : '开'), (o) => this.toggleSound(o));
-      btn(WIDTH - 70, '↺ 重开', () => this.scene.restart());
+      btn(WIDTH - 65, '↺ 重开', () => this.scene.restart());
     }
 
     // ---- 关卡 ----
