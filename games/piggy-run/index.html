@@ -8,10 +8,12 @@
   html,body{margin:0;height:100%;background:#0f1b24;display:flex;align-items:center;justify-content:center;font-family:-apple-system,"PingFang SC",Arial,sans-serif}
   #game{box-shadow:0 10px 40px rgba(0,0,0,.5);border-radius:12px;overflow:hidden}
   canvas{touch-action:none}
+  #hint{position:fixed;bottom:6px;left:0;right:0;text-align:center;color:#5a6b7a;font-size:12px}
 </style>
 </head>
 <body>
   <div id="game"></div>
+  <div id="hint">调试模式：地址后加 <code>?debug=1</code> 或打开 <code>debug.html</code></div>
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
   <script src="piggy-run.js"></script>
 </body>

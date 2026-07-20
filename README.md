@@ -1,36 +1,27 @@
-# 小游戏测试站（微信小游戏 IAA 方向原型）
+# 小游戏工厂 · 微信小游戏 IAA 方向
 
-个人副业项目：用 AI Agent 辅助独立开发 + 发行轻休闲小游戏，靠广告（IAA）变现。
-本仓库是可玩原型，供测试反馈。
+个人副业项目：用 AI Agent 辅助独立开发 + 发行轻休闲微信小游戏，靠广告（IAA）变现。
+**1 号产品：猪猪快跑 PiggyRun**（带方向解谜，点猪出栏）。
+
+> 📘 换电脑 / 换工具想快速接手，先读 **[PROJECT.md](PROJECT.md)**（目标、进度、目录约定、调试、上线前置、下一步全在里面）。
 
 ## 试玩
-- 猪猪快跑 PiggyRun：`piggy-run.html`
-- 合成大数字：`merge.html`
+- 猪猪快跑：`games/piggy-run/index.html`
+- 调试模式：`games/piggy-run/debug.html`（跳关 / 无限步 / 解法顺序）
+- 合成大数字：`games/merge/index.html`
 
-直接双击 HTML 即可在浏览器玩；手机用浏览器打开（竖屏）体验最佳。
+双击 HTML 即可在浏览器玩；手机竖屏体验最佳。或本地起服务：`python3 -m http.server 8080` → 打开 `http://localhost:8080/games/piggy-run/index.html`。
 
-## 玩法
-### 猪猪快跑 PiggyRun
-- 每只猪有固定朝向（▲▼◀▶），点一下它朝自己的方向冲出。
-- 撞到别的猪就停下、贴住对方；所有猪从任意一边跑出屏幕 = 过关。
-- 步数用尽仍有猪没出栏 = 失败，可「看广告 +3 步」继续（当前为模拟）。
-- 关卡随机生成且**保证可解**（生成时用贪心求解器校验）。
-
-### 合成大数字
-- 「投放」生成数字块，拖动相同数字块合并得分；棋盘满且无可合并则结束。
-- 「看广告」模拟激励视频得高分块。
+## 玩法（猪猪快跑）
+每只猪有固定朝向（箭头），点一下它朝自己的方向冲出；撞到别的猪停下，所有猪从任意一边跑出屏幕 = 过关。步数用尽 = 失败，可「看广告 +步数」继续（当前为模拟）。
 
 ## 技术
-- Phaser 3（CDN 加载），纯前端，无需后端。
-- 广告位当前为模拟，上线微信时替换为 `wx.createRewardedVideoAd`。
+Phaser 3（CDN），纯前端无后端。广告位当前为模拟，上线微信替换为 `wx.createRewardedVideoAd`。
 
-## 部署（GitHub Pages）
-1. 把本仓库推到你的个人 GitHub 仓库
-2. 仓库 Settings → Pages → Source 选 `main` 分支、`/ (root)`
-3. 访问 `https://<用户名>.github.io/<仓库名>/` 即测试链接
+## 文档
+- [项目说明 PROJECT.md](PROJECT.md)（必读）
+- [10 款小游戏计划](docs/10款小游戏计划.md)
+- [商业策划案](docs/策划案_微信小游戏IAA休闲.html)
 
-## 待办 / 路线图
-- [ ] 接真实微信广告 SDK、提审上线
-- [ ] AI 出统一风格美术替换 emoji
-- [ ] 难度曲线调优、加连击 / 提示等爽点
-- [ ] 注册个体工商户 + 软著 + ICP 备案（上线前置）
+## 部署（GitHub Pages，已启用）
+`https://chchj2008.github.io/piggy-run/`（主分支 / 根目录）。换电脑：`git clone https://github.com/chchj2008/piggy-run.git`。
