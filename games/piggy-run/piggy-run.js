@@ -67,13 +67,41 @@
     }
     return true;
   }
+  // 给定起点与方向，判断在 obstacles（{x,y} 列表）阻挡下能否直达出栏
+  function clearInDir(x, y, dir, obstacles) {
+    const d = DIRV[dir]; let cx = x, cy = y;
+    for (let i = 0; i < 3000; i++) {
+      cx += d.x * 4; cy += d.y * 4;
+      if (reachedExit(cx, cy, dir)) return true;
+      for (const o of obstacles) { if (Math.hypot(cx - o.x, cy - o.y) < STOP_DIST) return false; }
+    }
+    return false;
+  }
+  // 构造式生成：反复"剥离"——每次找一只在当前其余猪阻挡下仍能直达出栏的猪，
+  // 给它那个方向并移除。剥离顺序的逆序即一个合法出栏顺序 → 保证一定可解，且极快。
+  function buildSolvable(slots) {
+    const pigs = slots.map(s => ({ x: s.x, y: s.y, dir: null }));
+    const remaining = pigs.slice();
+    while (remaining.length) {
+      let found = null, fdir = null;
+      for (const p of remaining) {
+        const obs = remaining.filter(o => o !== p);
+        for (const dd of DIRS) { if (clearInDir(p.x, p.y, dd, obs)) { found = p; fdir = dd; break; } }
+        if (found) break;
+      }
+      if (!found) return null;            // 当前布局剥不动，换一组重试
+      found.dir = fdir;
+      remaining.splice(remaining.indexOf(found), 1);
+    }
+    return pigs;
+  }
   function genLevel(level) {
     const n = Math.min(4 + Math.floor(level * 1.5), 32);
     const slots = []; ROWS_Y.forEach(y => COLS_X.forEach(x => slots.push({ x, y })));
-    for (let a = 0; a < 500; a++) {
+    for (let a = 0; a < 200; a++) {
       const chosen = shuffle(slots.slice()).slice(0, n);
-      const pigs = chosen.map(s => ({ x: s.x, y: s.y, dir: DIRS[Math.floor(Math.random() * 4)] }));
-      if (canSolve(pigs)) return pigs;
+      const built = buildSolvable(chosen);
+      if (built) return built;
     }
     // 兜底：全部朝右（必可解）
     const chosen = shuffle(slots.slice()).slice(0, n);
